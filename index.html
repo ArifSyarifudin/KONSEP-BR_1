@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Bangun Ruang Sisi Datar & Lengkung</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f9f9f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .login-form { display: block; }
+        .quiz-form { display: none; }
+        .question { margin-bottom: 20px; }
+        .question input[type="radio"] { margin-right: 10px; }
+        .btn { padding: 10px 15px; background: #4CAF50; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        .btn:hover { background: #45a049; }
+        .btn:disabled { background: #cccccc; cursor: not-allowed; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="loginForm" class="login-form">
+        <h2>Login Peserta</h2>
+        <label for="noAbsen">No Absen:</label>
+        <input type="number" id="noAbsen" required><br><br>
+        <label for="nama">Nama:</label>
+        <input type="text" id="nama" required><br><br>
+        <label for="kelas">Kelas:</label>
+        <input type="text" id="kelas" required><br><br>
+        <button class="btn" onclick="showQuiz()">Mulai Test</button>
+    </div>
+
+    <div id="quizForm" class="quiz-form">
+        <h2>Test Matematika - Bangun Ruang Sisi Datar & Lengkung</h2>
+        <form id="quiz" onsubmit="submitQuiz(event)">
+            <!-- Soal-soal akan diisi oleh JavaScript -->
+        </form>
+        <button class="btn" type="submit" form="quiz">Kumpulkan Jawaban</button>
+    </div>
+
+    <div id="result" class="hidden">
+        <h2>Terima Kasih</h2>
+        <p>Jawaban Anda telah dikumpulkan.</p>
+        <div id="scoreDisplay"></div>
+    </div>
+</div>
+
+<script>
+    // Konfigurasi Google Apps Script Web App URL
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby0bYASLan17vHA4Y6VuH6wUnH4-byqQWWE9k-PR8xEQsGpTJ4HDT-TXMlkfIk15i4OHA/exec'; // Ganti dengan ID Anda
+
+    // Soal-soal pilihan ganda (75 sisi datar + 25 sisi lengkung = 100 soal)
+    const questions = [
+        // --- BANGUN RUANG SISI DATAR (75 soal) ---
+        { q: "Bangun ruang yang memiliki dua sisi berbentuk segitiga dan tiga sisi berbentuk persegi panjang disebut...", options: ["Limas segitiga", "Prisma segitiga", "Kerucut", "Balok"], correct: 1 },
+        { q: "Jumlah rusuk pada kubus adalah...", options: ["6", "8", "12", "10"], correct: 2 },
+        { q: "Sisi alas limas segiempat berbentuk...", options: ["Segitiga", "Persegi", "Lingkaran", "Persegi panjang"], correct: 1 },
+        { q: "Bangun ruang yang memiliki 6 sisi yang kongruen disebut...", options: ["Balok", "Kubus", "Prisma", "Limas"], correct: 1 },
+        { q: "Jumlah titik sudut pada prisma segitiga adalah...", options: ["3", "6", "9", "12"], correct: 1 },
+        { q: "Sisi tegak limas segiempat berbentuk...", options: ["Persegi", "Persegi panjang", "Lingkaran", "Segitiga"], correct: 3 },
+        { q: "Bangun ruang yang memiliki dua sisi yang kongruen dan sejajar disebut...", options: ["Limas", "Tabung", "Prisma", "Kerucut"], correct: 2 },
+        { q: "Jumlah sisi pada limas segiempat adalah...", options: ["4", "5", "6", "3"], correct: 1 },
+        { q: "Rusuk pada kubus memiliki panjang yang...", options: ["Berbeda-beda", "Sama", "Tidak tentu", "Tidak ada"], correct: 1 },
+        { q: "Sisi alas prisma segiempat berbentuk...", options: ["Lingkaran", "Segitiga", "Persegi atau segiempat lain", "Kerucut"], correct: 2 },
+        { q: "Bangun ruang yang memiliki 4 sisi disebut...", options: ["Kubus", "Balok", "Limas segitiga", "Prisma segitiga"], correct: 2 },
+        { q: "Jumlah sisi pada prisma segitiga adalah...", options: ["3", "4", "5", "6"], correct: 2 },
+        { q: "Limas segiempat memiliki jumlah titik sudut sebanyak...", options: ["4", "5", "6", "8"], correct: 1 },
+        { q: "Bangun ruang yang memiliki 8 titik sudut adalah...", options: ["Prisma segitiga", "Limas segiempat", "Kubus", "Limas segitiga"], correct: 2 },
+        { q: "Jumlah rusuk pada limas segitiga adalah...", options: ["4", "6", "8", "12"], correct: 1 },
+        { q: "Sisi-sisi tegak prisma segitiga berbentuk...", options: ["Segitiga", "Persegi panjang", "Lingkaran", "Persegi"], correct: 1 },
+        { q: "Prisma segiempat disebut juga dengan nama...", options: ["Kubus", "Balok", "Limas", "Tabung"], correct: 1 },
+        { q: "Jumlah sisi pada kubus adalah...", options: ["4", "5", "6", "8"], correct: 2 },
+        { q: "Limas segiempat memiliki jumlah rusuk sebanyak...", options: ["6", "8", "10", "12"], correct: 1 },
+        { q: "Bangun ruang sisi datar yang tidak memiliki diagonal ruang adalah...", options: ["Kubus", "Balok", "Limas", "Prisma"], correct: 2 },
+        { q: "Sisi alas limas dapat berupa bentuk...", options: ["Lingkaran", "Segitiga", "Kerucut", "Bola"], correct: 1 },
+        { q: "Jumlah diagonal sisi pada kubus adalah...", options: ["6", "12", "16", "24"], correct: 1 },
+        { q: "Bangun ruang yang memiliki dua sisi alas yang berbentuk lingkaran adalah...", options: ["Kerucut", "Tabung", "Bola", "Prisma"], correct: 1 },
+        { q: "Jumlah diagonal ruang pada balok adalah...", options: ["2", "4", "6", "8"], correct: 1 },
+        { q: "Prisma segiempat memiliki jumlah titik sudut sebanyak...", options: ["6", "8", "10", "12"], correct: 1 },
+        { q: "Sisi tegak prisma segiempat berbentuk...", options: ["Segitiga", "Persegi panjang", "Lingkaran", "Persegi"], correct: 1 },
+        { q: "Bangun ruang yang memiliki sisi alas dan sisi atas yang kongruen disebut...", options: ["Limas", "Prisma", "Kerucut", "Bola"], correct: 1 },
+        { q: "Jumlah diagonal sisi pada balok adalah...", options: ["6", "12", "16", "24"], correct: 1 },
+        { q: "Limas segitiga memiliki jumlah sisi sebanyak...", options: ["3", "4", "5", "6"], correct: 1 },
+        { q: "Sisi-sisi tegak limas bertemu pada satu titik yang disebut...", options: ["Titik pusat", "Titik sudut", "Puncak", "Rusuk"], correct: 2 },
+        { q: "Kubus adalah prisma segiempat yang memiliki sisi-sisi berbentuk...", options: ["Persegi panjang", "Persegi", "Segitiga", "Lingkaran"], correct: 1 },
+        { q: "Jumlah rusuk pada prisma segiempat adalah...", options: ["8", "10", "12", "14"], correct: 2 },
+        { q: "Prisma segitiga memiliki jumlah sisi sebanyak...", options: ["3", "4", "5", "6"], correct: 2 },
+        { q: "Bangun ruang yang memiliki 5 sisi adalah...", options: ["Kubus", "Prisma segitiga", "Limas segiempat", "Balok"], correct: 2 },
+        { q: "Jumlah diagonal ruang pada kubus adalah...", options: ["2", "4", "6", "8"], correct: 1 },
+        { q: "Limas segitiga memiliki jumlah titik sudut sebanyak...", options: ["3", "4", "5", "6"], correct: 1 },
+        { q: "Sisi alas prisma dapat berupa bentuk...", options: ["Lingkaran", "Segitiga", "Bola", "Kerucut"], correct: 1 },
+        { q: "Bangun ruang sisi datar yang memiliki 1 sisi alas adalah...", options: ["Prisma", "Limas", "Tabung", "Kerucut"], correct: 1 },
+        { q: "Jumlah diagonal sisi pada limas segiempat adalah...", options: ["0", "2", "4", "8"], correct: 2 },
+        { q: "Rusuk pada balok yang sejajar memiliki panjang yang...", options: ["Berbeda", "Sama", "Tidak tentu", "Nol"], correct: 1 },
+        { q: "Bangun ruang yang memiliki 6 sisi, 12 rusuk, dan 8 titik sudut adalah...", options: ["Prisma segitiga", "Limas segiempat", "Kubus atau Balok", "Limas segitiga"], correct: 2 },
+        { q: "Limas segiempat memiliki jumlah diagonal sisi sebanyak...", options: ["0", "2", "4", "8"], correct: 1 },
+        { q: "Sisi tegak prisma selalu berbentuk...", options: ["Lingkaran", "Segitiga", "Persegi panjang", "Bola"], correct: 2 },
+        { q: "Bangun ruang yang memiliki 2 sisi berbentuk segi-n dan sisi-sisi tegak berbentuk persegi panjang adalah...", options: ["Limas", "Prisma", "Kerucut", "Tabung"], correct: 1 },
+        { q: "Jumlah diagonal ruang pada prisma segitiga adalah...", options: ["0", "2", "4", "6"], correct: 0 },
+        { q: "Prisma segiempat memiliki jumlah diagonal sisi sebanyak...", options: ["2", "4", "6", "8"], correct: 3 },
+        { q: "Limas segitiga tidak memiliki...", options: ["Diagonal sisi", "Rusuk", "Titik sudut", "Sisi"], correct: 0 },
+        { q: "Sisi alas limas segiempat berbentuk segiempat, maka sisi tegaknya berbentuk...", options: ["Persegi", "Persegi panjang", "Lingkaran", "Segitiga"], correct: 3 },
+        { q: "Jumlah diagonal sisi pada prisma segitiga adalah...", options: ["3", "6", "9", "12"], correct: 0 },
+        { q: "Bangun ruang sisi datar yang paling sederhana adalah...", options: ["Kubus", "Balok", "Limas segitiga", "Prisma segitiga"], correct: 2 },
+        { q: "Prisma segitiga memiliki jumlah diagonal ruang sebanyak...", options: ["0", "2", "4", "6"], correct: 0 },
+        { q: "Limas segiempat memiliki jumlah diagonal ruang sebanyak...", options: ["0", "2", "4", "6"], correct: 1 },
+        { q: "Sisi alas prisma segiempat bisa berupa persegi panjang, maka prisma tersebut disebut juga...", options: ["Kubus", "Balok", "Limas", "Tabung"], correct: 1 },
+        { q: "Bangun ruang yang memiliki sisi tegak berbentuk segitiga dan bertemu di satu titik puncak adalah...", options: ["Prisma", "Limas", "Kerucut", "Tabung"], correct: 1 },
+        { q: "Jumlah rusuk pada limas segiempat adalah...", options: ["6", "8", "10", "12"], correct: 1 },
+        { q: "Sisi-sisi prisma yang berhadapan memiliki bentuk dan ukuran yang...", options: ["Berbeda", "Sama", "Tidak tentu", "Tergantung jenis prisma"], correct: 1 },
+        { q: "Bangun ruang yang memiliki 4 sisi, semua berbentuk segitiga adalah...", options: ["Kubus", "Prisma segitiga", "Limas segitiga", "Balok"], correct: 2 },
+        { q: "Jumlah diagonal sisi pada limas segitiga adalah...", options: ["0", "1", "3", "6"], correct: 0 },
+        { q: "Jika alas prisma adalah segi-5, maka jumlah sisi prisma tersebut adalah...", options: ["5", "6", "7", "10"], correct: 2 },
+        { q: "Limas segi-n memiliki jumlah sisi sebanyak...", options: ["n", "n+1", "n+2", "2n"], correct: 1 },
+        { q: "Jumlah titik sudut pada prisma segi-6 adalah...", options: ["6", "8", "12", "18"], correct: 2 },
+        { q: "Bangun ruang yang tidak memiliki rusuk lengkung adalah...", options: ["Tabung", "Kerucut", "Bola", "Prisma"], correct: 3 },
+        { q: "Prisma segi-8 memiliki jumlah rusuk sebanyak...", options: ["16", "18", "24", "32"], correct: 2 },
+        { q: "Limas segi-5 memiliki jumlah titik sudut sebanyak...", options: ["5", "6", "10", "12"], correct: 1 },
+        { q: "Sisi alas limas segi-7 berbentuk...", options: ["Segi-5", "Segi-6", "Segi-7", "Segi-8"], correct: 2 },
+        { q: "Jika sebuah prisma memiliki 15 rusuk, maka bentuk alasnya adalah segi...", options: ["3", "4", "5", "6"], correct: 2 },
+        { q: "Jumlah diagonal ruang pada limas segiempat adalah...", options: ["0", "2", "4", "6"], correct: 0 },
+        { q: "Jumlah diagonal sisi pada prisma segi-5 adalah...", options: ["5", "10", "15", "20"], correct: 1 },
+        { q: "Limas segi-8 memiliki jumlah sisi sebanyak...", options: ["7", "8", "9", "16"], correct: 2 },
+        { q: "Jumlah rusuk pada prisma segi-7 adalah...", options: ["14", "16", "21", "28"], correct: 2 },
+        { q: "Jumlah titik sudut pada limas segi-6 adalah...", options: ["6", "7", "12", "18"], correct: 1 },
+        { q: "Prisma segi-4 dengan sisi alas persegi adalah definisi dari...", options: ["Balok", "Kubus", "Limas", "Prisma segitiga"], correct: 1 },
+        { q: "Jumlah sisi tegak pada prisma segi-n adalah...", options: ["n", "n+1", "n+2", "2n"], correct: 0 },
+        { q: "Limas segi-9 memiliki jumlah rusuk sebanyak...", options: ["9", "10", "18", "27"], correct: 2 },
+        { q: "Jika sebuah limas memiliki 10 rusuk, maka bentuk alasnya adalah segi...", options: ["4", "5", "6", "10"], correct: 1 },
+        { q: "Jumlah diagonal ruang pada prisma segi-6 adalah...", options: ["0", "6", "9", "18"], correct: 3 },
+        { q: "Sisi tegak limas segi-10 berbentuk...", options: ["Persegi", "Persegi panjang", "Lingkaran", "Segitiga"], correct: 3 },
+        { q: "Jumlah diagonal sisi pada limas segi-8 adalah...", options: ["0", "4", "8", "20"], correct: 2 },
+        { q: "Jika prisma memiliki 20 titik sudut, maka bentuk alasnya adalah segi...", options: ["8", "10", "12", "20"], correct: 1 },
+        { q: "Limas dengan jumlah sisi 12 memiliki alas berbentuk segi...", options: ["10", "11", "12", "13"], correct: 0 },
+        { q: "Jumlah diagonal ruang pada prisma segi-4 adalah...", options: ["2", "4", "8", "16"], correct: 1 },
+        { q: "Prisma segi-9 memiliki jumlah sisi sebanyak...", options: ["9", "10", "11", "18"], correct: 2 },
+        { q: "Jumlah rusuk pada limas segi-12 adalah...", options: ["12", "13", "24", "36"], correct: 2 },
+        { q: "Jumlah titik sudut pada prisma segi-10 adalah...", options: ["10", "20", "30", "40"], correct: 1 },
+        { q: "Jika sebuah limas memiliki 20 titik sudut, maka bentuk alasnya adalah segi...", options: ["10", "19", "20", "21"], correct: 1 },
+        { q: "Jumlah diagonal sisi pada prisma segi-12 adalah...", options: ["12", "24", "36", "144"], correct: 1 },
+        { q: "Limas segi-15 memiliki jumlah sisi sebanyak...", options: ["14", "15", "16", "30"], correct: 2 },
+        { q: "Jumlah diagonal ruang pada limas segi-20 adalah...", options: ["0", "10", "20", "200"], correct: 0 },
+        { q: "Prisma segi-25 memiliki jumlah rusuk sebanyak...", options: ["25", "50", "75", "100"], correct: 2 },
+
+        // --- BANGUN RUANG SISI LENGKUNG (25 soal baru) ---
+        { q: "Bangun ruang yang memiliki dua sisi berbentuk lingkaran dan satu sisi lengkung disebut...", options: ["Kerucut", "Tabung", "Bola", "Prisma"], correct: 1 },
+        { q: "Sisi lengkung pada tabung disebut juga sebagai...", options: ["Alas", "Selimut", "Tutup", "Rusuk"], correct: 1 },
+        { q: "Bangun ruang yang memiliki satu sisi berbentuk lingkaran dan satu sisi lengkung disebut...", options: ["Tabung", "Kerucut", "Bola", "Limas"], correct: 1 },
+        { q: "Pada kerucut, titik puncak dihubungkan ke titik-titik pada sisi alas dengan...", options: ["Rusuk", "Garis pelukis", "Diameter", "Jari-jari"], correct: 1 },
+        { q: "Bangun ruang yang hanya memiliki satu sisi lengkung tanpa sisi datar disebut...", options: ["Tabung", "Kerucut", "Bola", "Prisma"], correct: 2 },
+        { q: "Jarak dari pusat bola ke titik manapun pada permukaan bola disebut...", options: ["Diameter", "Jari-jari", "Tinggi", "Apothem"], correct: 1 },
+        { q: "Pada tabung, sisi atas dan sisi bawah memiliki bentuk dan ukuran yang...", options: ["Berbeda", "Sama", "Tidak tentu", "Tergantung tinggi"], correct: 1 },
+        { q: "Bagian dari kerucut yang berbentuk lingkaran disebut sebagai...", options: ["Puncak", "Selimut", "Alas", "Garis pelukis"], correct: 2 },
+        { q: "Jika jari-jari bola adalah r, maka diameter bola adalah...", options: ["r", "2r", "r/2", "r^2"], correct: 1 },
+        { q: "Sisi lengkung pada kerucut berbentuk...", options: ["Lingkaran", "Setengah lingkaran", "Juring lingkaran", "Persegi"], correct: 2 },
+        { q: "Tabung dapat dianggap sebagai prisma dengan alas berbentuk...", options: ["Segitiga", "Persegi", "Lingkaran", "Persegi panjang"], correct: 2 },
+        { q: "Jumlah sisi pada tabung adalah...", options: ["1", "2", "3", "Tidak terhingga"], correct: 2 },
+        { q: "Jumlah sisi pada kerucut adalah...", options: ["1", "2", "3", "Tidak terhingga"], correct: 1 },
+        { q: "Jumlah sisi pada bola adalah...", options: ["0", "1", "2", "3"], correct: 1 },
+        { q: "Garis yang menghubungkan dua titik pada lingkaran alas tabung yang melewati pusat disebut...", options: ["Jari-jari", "Tinggi", "Diameter", "Garis pelukis"], correct: 2 },
+        { q: "Kerucut dapat dianggap sebagai limas dengan alas berbentuk...", options: ["Segitiga", "Persegi", "Lingkaran", "Persegi panjang"], correct: 2 },
+        { q: "Jika tabung dibuka dan dilebarkan, maka selimutnya akan berbentuk...", options: ["Lingkaran", "Segitiga", "Persegi", "Persegi panjang"], correct: 3 },
+        { q: "Sisi lengkung bola disebut juga sebagai...", options: ["Permukaan bola", "Selimut bola", "Alas bola", "A dan B benar"], correct: 3 },
+        { q: "Pada tabung, garis yang tegak lurus terhadap bidang alas dan atas disebut...", options: ["Jari-jari", "Diameter", "Tinggi", "Garis pelukis"], correct: 2 },
+        { q: "Jika diameter alas kerucut adalah d, maka jari-jarinya adalah...", options: ["d", "2d", "d/2", "d^2"], correct: 2 },
+        { q: "Semua titik pada permukaan bola memiliki jarak yang ... terhadap titik pusat.", options: ["Berbeda", "Sama", "Tidak tentu", "Nol"], correct: 1 },
+        { q: "Bagian dari kerucut yang bukan sisi lengkung adalah...", options: ["Alas", "Puncak", "Garis pelukis", "Tinggi"], correct: 0 },
+        { q: "Tabung memiliki ... rusuk.", options: ["0", "2", "3", "Tidak terhingga"], correct: 0 },
+        { q: "Kerucut memiliki ... rusuk.", options: ["0", "1", "2", "Tidak terhingga"], correct: 1 },
+        { q: "Bola memiliki ... rusuk.", options: ["0", "1", "2", "Tidak terhingga"], correct: 0 }
+    ];
+
+    function showQuiz() {
+        const noAbsen = document.getElementById('noAbsen').value;
+        const nama = document.getElementById('nama').value;
+        const kelas = document.getElementById('kelas').value;
+
+        if (!noAbsen || !nama || !kelas) {
+            alert('Mohon lengkapi semua data.');
+            return;
+        }
+
+        // Simpan data ke sessionStorage
+        sessionStorage.setItem('noAbsen', noAbsen);
+        sessionStorage.setItem('nama', nama);
+        sessionStorage.setItem('kelas', kelas);
+
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('quizForm').style.display = 'block';
+
+        const quizForm = document.getElementById('quiz');
+        quizForm.innerHTML = '';
+
+        questions.forEach((item, index) => {
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question';
+            questionDiv.innerHTML = `
+                <p><strong>${index + 1}. ${item.q}</strong></p>
+                <label><input type="radio" name="q${index}" value="0"> ${item.options[0]}</label><br>
+                <label><input type="radio" name="q${index}" value="1"> ${item.options[1]}</label><br>
+                <label><input type="radio" name="q${index}" value="2"> ${item.options[2]}</label><br>
+                <label><input type="radio" name="q${index}" value="3"> ${item.options[3]}</label><br>
+            `;
+            quizForm.appendChild(questionDiv);
+        });
+    }
+
+    function submitQuiz(event) {
+        event.preventDefault();
+
+        const noAbsen = sessionStorage.getItem('noAbsen');
+        const nama = sessionStorage.getItem('nama');
+        const kelas = sessionStorage.getItem('kelas');
+
+        let score = 0;
+        const dataToSend = {
+            noAbsen: noAbsen,
+            nama: nama,
+            kelas: kelas
+        };
+
+        questions.forEach((item, index) => {
+            const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+            if (selectedOption) {
+                const answer = parseInt(selectedOption.value);
+                dataToSend[`q${index + 1}`] = String.fromCharCode(65 + answer); // A, B, C, D
+                if (answer === item.correct) {
+                    score++;
+                }
+            } else {
+                dataToSend[`q${index + 1}`] = 'Tidak Dijawab';
+            }
+        });
+
+        dataToSend.score = score;
+
+        // Kirim ke Google Sheets
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: encodeFormData(dataToSend)
+        })
+        .then(() => {
+            displayResult(score);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            // Jika gagal kirim ke sheet, tetap tampilkan skor
+            displayResult(score);
+        });
+    }
+
+    function displayResult(score) {
+        document.getElementById('quizForm').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+
+        const scoreDiv = document.getElementById('scoreDisplay');
+        scoreDiv.innerHTML = `<h3>Skor Anda: ${score} / ${questions.length}</h3>`;
+    }
+
+    function encodeFormData(data) {
+        return Object.keys(data).map(key => encodeURIComponent(key) + '=' + encodeURIComponent(data[key])).join('&');
+    }
+</script>
+
+</body>
+</html>
